@@ -77,11 +77,11 @@
     <div class="platos"><div id="col1"></div><div id="col2"></div></div>
   </div>
   <div class="empresas">
-    <div><h3 class="titulo">Viandas para empresas</h3><p id="promo">Pedí para todo tu equipo en un solo mensaje. Las empresas tienen 10 % de descuento en cada vianda.</p></div>
+    <div><h3 class="titulo">Viandas para empresas</h3><p id="promo">Cargá la semana de todo tu equipo de una sola vez. Las empresas tienen 10 % de descuento en cada vianda.</p></div>
     <button class="boton lleno" type="button" data-vianda="empresa">Armar el pedido de mi empresa</button>
   </div>
   <ol>
-    <li><h3>Armá el pedido</h3><p>Elegí los platos, la cantidad y la guarnición.</p></li>
+    <li><h3>Armá el pedido</h3><p>Elegí la semana y cuántas querés de cada plato. Se cargan todas de una vez.</p></li>
     <li><h3>Mandá el pedido</h3><p>Le llega completo a Nahuel por WhatsApp, y te confirma precio y entrega.</p></li>
     <li><h3>Comé rico cuando quieras</h3><p>Muchas se guardan en el freezer. Preguntanos cuáles.</p></li>
   </ol>
@@ -216,24 +216,53 @@
 <dialog id="ventana" aria-labelledby="v-titulo">
   <form id="v-form" novalidate>
     <div class="v-cabeza"><h2 id="v-titulo">Tu pedido de viandas</h2><button type="button" id="v-cerrar" aria-label="Cerrar">×</button></div>
+    <ol class="v-pasos" id="v-pasos"></ol>
     <div class="v-cuerpo">
-      <fieldset class="tipo"><legend>¿Para quién es?</legend>
-        <label><input type="radio" name="tipo" id="t-individual" value="individual" checked><span>Para mí</span></label>
-        <label><input type="radio" name="tipo" id="t-empresa" value="empresa"><span>Para mi empresa</span></label>
-      </fieldset>
-      <p id="v-promo" hidden></p>
-      <div id="v-platos"></div>
-      <h3>Tus datos</h3>
-      <div class="v-datos">
-        <label data-empresa>Empresa<input id="v-empresa" autocomplete="organization"></label>
-        <label><span id="v-rotulo-nombre">Tu nombre</span><input id="v-nombre" autocomplete="name" required></label>
-        <label>Para qué día<input id="v-fecha" type="date" required></label>
-        <label class="ancho">Dirección de entrega<input id="v-direccion" autocomplete="street-address" required></label>
-        <label class="ancho">Aclaraciones<textarea id="v-nota" rows="2"></textarea></label>
-      </div>
-      <div id="v-listo" hidden><p><strong>Se abrió WhatsApp con tu pedido.</strong> Tocá enviar ahí para que le llegue a Nahuel.</p><button type="button" class="boton" id="v-copiar">¿No se abrió? Copiá el pedido</button><button type="button" class="boton" id="v-vaciar">Empezar otro pedido</button><p id="v-aviso" role="status"></p></div>
+      <section data-paso="Semana">
+        <button type="button" id="v-ultimo" hidden></button>
+        <fieldset class="tipo"><legend>¿Para quién es?</legend>
+          <label><input type="radio" name="tipo" id="t-individual" value="individual" checked><span>Para mí</span></label>
+          <label><input type="radio" name="tipo" id="t-empresa" value="empresa"><span>Para mi empresa</span></label>
+        </fieldset>
+        <p id="v-promo" hidden></p>
+        <fieldset class="tipo"><legend>¿Para qué semana? Podés marcar más de una</legend><div class="v-semanas" id="v-semanas"></div></fieldset>
+        <fieldset class="tipo" id="v-iguales" hidden><legend>¿Las semanas son iguales?</legend>
+          <label><input type="radio" name="iguales" id="i-si" checked><span>Sí, repetir el pedido</span></label>
+          <label><input type="radio" name="iguales" id="i-no"><span>No, son distintas</span></label>
+        </fieldset>
+        <fieldset class="tipo"><legend>¿Qué días querés viandas?</legend><div class="v-dias" id="v-dias"></div></fieldset>
+        <p class="v-ayuda">Si las querés todas juntas, dejá marcado un solo día.</p>
+      </section>
+      <section data-paso="Platos" hidden>
+        <h3 tabindex="-1">¿Cuántas de cada una para toda la semana?</h3>
+        <p class="v-ayuda">Poné el total. Después las repartimos entre los días.</p>
+        <div class="v-cual"></div>
+        <div id="v-platos"></div>
+      </section>
+      <section data-paso="Días" hidden>
+        <h3 tabindex="-1">Así quedan repartidas</h3>
+        <p class="v-ayuda">Podés cambiar cualquier número.</p>
+        <div class="v-cual"></div>
+        <fieldset class="tipo" id="v-modo"><legend>¿Cómo las repartimos?</legend>
+          <label><input type="radio" name="modo" value="parejo"><span>Variado cada día</span></label>
+          <label><input type="radio" name="modo" value="plato"><span>Cada plato en un día</span></label>
+        </fieldset>
+        <div id="v-reparto"></div>
+      </section>
+      <section data-paso="Datos" hidden>
+        <h3 tabindex="-1">Tu pedido</h3>
+        <div id="v-resumen"></div>
+        <h3>Tus datos</h3>
+        <div class="v-datos">
+          <label data-empresa>Empresa<input id="v-empresa" autocomplete="organization"></label>
+          <label><span id="v-rotulo-nombre">Tu nombre</span><input id="v-nombre" autocomplete="name" required></label>
+          <label class="ancho">Dirección de entrega<input id="v-direccion" autocomplete="street-address" required></label>
+          <label class="ancho">Aclaraciones<textarea id="v-nota" rows="2"></textarea></label>
+        </div>
+        <div id="v-listo" hidden><p><strong>Se abrió WhatsApp con tu pedido.</strong> Tocá enviar ahí para que le llegue a Nahuel.</p><button type="button" class="boton" id="v-copiar">¿No se abrió? Copiá el pedido</button><button type="button" class="boton" id="v-vaciar">Empezar otro pedido</button><p id="v-aviso" role="status"></p></div>
+      </section>
     </div>
-    <div class="v-pie"><p id="v-total" role="status"></p><p id="v-error" role="alert"></p><a class="boton lleno" id="v-enviar" target="_blank" rel="noopener" href="#">Enviar por WhatsApp</a></div>
+    <div class="v-pie"><p id="v-total" role="status"></p><p id="v-error" role="alert"></p><button type="button" class="boton" id="v-atras">Atrás</button><button type="button" class="boton lleno" id="v-seguir">Seguir</button><a class="boton lleno" id="v-enviar" target="_blank" rel="noopener" href="#">Enviar por WhatsApp</a></div>
   </form>
 </dialog>
 <aside id="nahuel" class="fuera" aria-label="Nahuel te cuenta">

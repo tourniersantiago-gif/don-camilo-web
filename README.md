@@ -4,7 +4,7 @@ Catering, viandas y empanadas congeladas en Rosario. Es HTML, CSS y JavaScript s
 
 | Para cambiar | Archivo |
 | --- | --- |
-| WhatsApp, Instagram, email, zona y descuento para empresas | `datos.js` |
+| WhatsApp, Instagram, email, zona, descuento para empresas y días de viandas | `datos.js` |
 | Platos de viandas y sus opciones | `viandas.js` |
 | Videos y subtítulos de Nahuel en cada sección | `nahuel.js` y `voz/` |
 | Textos, menús para eventos y preguntas | `index.html` |
