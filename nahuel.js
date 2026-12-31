@@ -12,6 +12,7 @@
   const $ = id => document.getElementById(id), caja = $('nahuel'), video = $('n-video'), CLAVE = 'doncamilo-nahuel';
   const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const secciones = [...document.querySelectorAll('main > section')], vistas = new Set();
+  const frase = document.querySelector('.lema .grande'), ALTO = innerWidth <= 480 ? 250 : 360;
   let actual = null, espera = 0, cerrado = false;
   try { cerrado = sessionStorage.getItem(CLAVE) === 'no'; } catch {}
 
@@ -29,6 +30,7 @@
   const ir = id => {
     if (id === actual) return;
     actual = id; video.pause(); callar();
+    if (id) caja.classList.toggle('lema-n', id === 'lema');
     caja.classList.toggle('fuera', !id || cerrado);
     if (!id || cerrado) return;
     video.poster = `voz/${TOMAS[id][0]}.jpg`; video.src = `voz/${TOMAS[id][0]}.mp4`;
@@ -38,7 +40,9 @@
     clearTimeout(espera);
     espera = setTimeout(() => {
       const s = secciones.find(x => { const c = x.getBoundingClientRect(); return c.top <= innerHeight * .55 && c.bottom > innerHeight * .55; });
-      ir(s && TOMAS[s.id] ? s.id : null);
+      // En pantallas angostas espera a que se lea la frase completa antes de aparecer.
+      const tapa = s && s.id === 'lema' && innerWidth <= 900 && actual !== 'lema' && frase.getBoundingClientRect().bottom > innerHeight - ALTO;
+      ir(s && TOMAS[s.id] && !tapa ? s.id : null);
     }, 180);
   };
   video.ontimeupdate = subtitular;
