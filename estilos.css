@@ -320,16 +320,8 @@ h2 em,h2 .linea{display:block}
 .madera{position:relative;background:var(--negro);color:var(--blanco);padding:0 var(--g) clamp(48px,6vw,90px)}
 .madera img{width:100%;height:min(64vw,640px);object-fit:cover;object-position:50% 45%;border-radius:10px}
 .madera p{max-width:20em;margin-top:28px;font:800 clamp(22px,2.7vw,40px)/1.2 var(--titulo);text-wrap:balance}
-.llego{position:relative;overflow:hidden;display:grid;place-items:center;align-content:center;gap:clamp(24px,3vw,44px);min-height:min(92svh,820px);padding:120px var(--g);background:var(--negro);color:var(--blanco);text-align:center}
+.llego{position:relative;overflow:hidden;display:grid;place-items:center;align-content:center;gap:clamp(24px,3vw,44px);padding:clamp(90px,12vw,190px) var(--g);background:var(--negro);color:var(--blanco);text-align:center}
 .llego h2{position:relative;z-index:1;font-size:clamp(35px,7.6vw,122px)}
 .cuchillo{position:relative;width:clamp(150px,15vw,240px)}
-.suelto{position:absolute;pointer-events:none}
-.negra .s-pimienta{right:-14%;top:-16%;width:62%;opacity:.55}
-.llego .s-pimienta{left:50%;top:50%;width:max(76vw,620px);max-width:none;translate:-50% -50%;opacity:.4}
-.s-morron{left:2vw;top:9%;width:clamp(120px,15vw,250px)}
-.s-ajo{right:5vw;top:9%;width:clamp(100px,14vw,230px)}
-.s-cebolla{right:8vw;bottom:6%;width:clamp(120px,17vw,280px)}
 .viandas{position:relative;overflow:clip}
-.s-zanahoria{right:calc(var(--g) - 10px);top:clamp(18px,3vw,50px);width:clamp(130px,19vw,340px)}
-@supports(animation-timeline:view()){@media(prefers-reduced-motion:no-preference){.suelto{animation:flota linear both;animation-timeline:view()}@keyframes flota{from{transform:translateY(70px) rotate(-9deg)}to{transform:translateY(-70px) rotate(9deg)}}}}
 @media(max-width:900px){.tres ol,.placa{grid-template-columns:minmax(0,1fr)}.tres p{max-width:none}.tres b{min-width:1.05em}.placa>img{min-height:0;aspect-ratio:1}.negra h2{font-size:clamp(31px,8.4vw,66px)}.lista h3{font-size:clamp(31px,7vw,56px)}}
