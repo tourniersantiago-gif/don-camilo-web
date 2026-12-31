@@ -81,7 +81,7 @@
     <button class="boton lleno" type="button" data-vianda="empresa">Armar el pedido de mi empresa</button>
   </div>
   <ol>
-    <li><h3>Armá el pedido</h3><p>Elegí la semana y cuántas querés de cada plato. Se cargan todas de una vez.</p></li>
+    <li><h3>Armá el pedido</h3><p>Elegí qué querés comer cada día, o cargá toda la semana junta.</p></li>
     <li><h3>Mandá el pedido</h3><p>Le llega completo a Nahuel por WhatsApp, y te confirma precio y entrega.</p></li>
     <li><h3>Comé rico cuando quieras</h3><p>Muchas se guardan en el freezer. Preguntanos cuáles.</p></li>
   </ol>
@@ -219,7 +219,6 @@
     <ol class="v-pasos" id="v-pasos"></ol>
     <div class="v-cuerpo">
       <section data-paso="Semana">
-        <button type="button" id="v-ultimo" hidden></button>
         <fieldset class="tipo"><legend>¿Para quién es?</legend>
           <label><input type="radio" name="tipo" id="t-individual" value="individual" checked><span>Para mí</span></label>
           <label><input type="radio" name="tipo" id="t-empresa" value="empresa"><span>Para mi empresa</span></label>
@@ -233,21 +232,16 @@
         <fieldset class="tipo"><legend>¿Qué días querés viandas?</legend><div class="v-dias" id="v-dias"></div></fieldset>
         <p class="v-ayuda">Si las querés todas juntas, dejá marcado un solo día.</p>
       </section>
-      <section data-paso="Platos" hidden>
-        <h3 tabindex="-1">¿Cuántas de cada una para toda la semana?</h3>
-        <p class="v-ayuda">Poné el total. Después las repartimos entre los días.</p>
+      <section data-paso="Menú" hidden>
+        <button type="button" id="v-ultimo" hidden></button>
+        <p class="v-cuando"><span id="v-cuando"></span> <button type="button" id="v-cambiar">Cambiar</button></p>
         <div class="v-cual"></div>
+        <div class="v-fijo">
+          <div class="v-tablero" id="v-tablero" role="group" aria-label="Día que estás eligiendo"></div>
+          <p id="v-elegido" role="status"></p>
+        </div>
+        <div class="v-saltos" id="v-saltos"></div>
         <div id="v-platos"></div>
-      </section>
-      <section data-paso="Días" hidden>
-        <h3 tabindex="-1">Así quedan repartidas</h3>
-        <p class="v-ayuda">Podés cambiar cualquier número.</p>
-        <div class="v-cual"></div>
-        <fieldset class="tipo" id="v-modo"><legend>¿Cómo las repartimos?</legend>
-          <label><input type="radio" name="modo" value="parejo"><span>Variado cada día</span></label>
-          <label><input type="radio" name="modo" value="plato"><span>Cada plato en un día</span></label>
-        </fieldset>
-        <div id="v-reparto"></div>
       </section>
       <section data-paso="Datos" hidden>
         <h3 tabindex="-1">Tu pedido</h3>

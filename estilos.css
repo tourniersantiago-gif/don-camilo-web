@@ -251,7 +251,7 @@ footer a:hover{color:var(--oro)}
 .v-pasos button{width:100%;min-height:44px;padding:0;border:0;border-bottom:3px solid #5b5b5e;background:none;color:#cfcfd1;font:600 15px Montserrat,Arial,sans-serif;cursor:pointer}
 .v-pasos [aria-current]{border-color:var(--oro);color:var(--blanco)}
 .v-cuerpo section>.tipo{margin-top:26px}
-#v-ultimo+.tipo{margin-top:0!important}
+.v-cuerpo section>.tipo:first-of-type{margin-top:0}
 .v-cuerpo section>h3:first-child{margin-top:0}
 .v-cuerpo h3:focus{outline:none}
 .v-cuerpo h4{margin:26px 0 8px;font:500 26px/1.2 var(--titulo)}
@@ -274,13 +274,24 @@ footer a:hover{color:var(--oro)}
 .si input[type=number]{border-color:var(--negro);background:#f3e9d6}
 .v-cuerpo li.con-opciones{display:block;padding:14px 0 6px}
 .opcion{display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:54px}
-#v-reparto{margin-top:20px}
-.r-fila{display:grid;grid-template-columns:minmax(0,1fr) repeat(var(--n),58px) 52px;gap:6px;align-items:center;padding:8px 0;border-bottom:1px solid #d5d1c9;text-align:center}
-.r-plato{text-align:left;font-weight:600;line-height:1.35}
-.r-fila input[type=number]{width:100%;height:44px}
-.r-cabeza{position:sticky;top:-24px;z-index:1;background:var(--blanco);border-bottom:1.5px solid var(--negro);font-weight:600;font-size:15px}
-.r-cabeza small{display:block;font-size:14px;font-weight:500}
-.r-pie{border:0;border-top:1.5px solid var(--negro)}
 #v-resumen div{padding:12px 0;border-bottom:1px solid #d5d1c9}
 #v-resumen p{margin:4px 0 0;font-size:16px;line-height:1.5}
-@media(max-width:600px){.r-fila{grid-template-columns:repeat(var(--n),minmax(0,1fr)) 40px}.r-plato{grid-column:1/-1}.r-cabeza .r-plato{display:none}.r-cabeza{top:-20px}.v-pasos{padding:0 16px 10px}.v-pie{gap:8px}.v-pie .boton{padding-inline:16px}#v-total{flex-basis:100%}#v-atras,#v-seguir,#v-enviar{flex:1 1 auto;text-align:center;justify-content:center}}
+@media(max-width:600px){.v-pasos{padding:0 16px 10px}.v-pie{gap:8px}.v-pie .boton{padding-inline:16px}#v-total{flex-basis:100%}#v-atras,#v-seguir,#v-enviar{flex:1 1 auto;text-align:center;justify-content:center}}
+.v-cuando{margin:0 0 14px;font-size:16px}
+#v-cambiar{min-height:44px;padding:0 4px;border:0;background:none;color:inherit;font:600 16px Montserrat,Arial,sans-serif;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.v-cual:not([hidden]){margin:0 0 14px}
+.v-fijo{position:sticky;top:-24px;z-index:2;margin:0 -24px;padding:10px 24px;background:var(--blanco);border-bottom:1.5px solid var(--negro)}
+.v-tablero{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
+.v-tablero button{display:flex;flex-direction:column;justify-content:flex-start;min-height:92px;padding:9px 8px;border:1.5px solid #8d8a84;border-radius:10px;background:none;color:inherit;font:600 16px/1.25 Montserrat,Arial,sans-serif;text-align:left;cursor:pointer}
+.v-tablero span{font-size:14px;font-weight:500}
+.v-tablero small{margin-top:5px;font:500 14px/1.3 Montserrat,Arial,sans-serif}
+.v-tablero i{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-style:normal;overflow-wrap:anywhere}
+.v-tablero em{display:none}
+.v-tablero .lleno{border-color:var(--oro);background:#f3e9d6}
+.v-tablero [aria-pressed=true]{border-color:var(--negro);background:var(--negro);color:var(--blanco)}
+#v-elegido{margin:10px 0 0;font-size:16px;font-weight:600;line-height:1.4}
+.v-saltos{display:flex;gap:8px;margin-top:16px}
+.v-saltos button{min-height:44px;padding:0 16px;border:1.5px solid var(--negro);border-radius:99px;background:none;color:inherit;font:600 15px Montserrat,Arial,sans-serif;cursor:pointer}
+.uno .cant button:first-child:disabled,.uno .cant button:disabled+input{display:none}
+.uno .cant button:disabled~button{width:auto;padding:0 20px;border-radius:99px;font-size:15px}
+@media(max-width:600px){.v-fijo{top:-20px;margin-inline:-16px;padding:8px 16px}.v-tablero{gap:4px}.v-tablero button{min-height:62px;padding:6px 0;align-items:center;text-align:center;font-size:15px;line-height:1.2}.v-tablero span,.v-tablero i{display:none}.v-tablero small{margin-top:3px;font-size:13px}.v-tablero em{display:block;font-style:normal;font-size:18px;font-weight:700}.v-saltos button{flex:1;padding:0 6px}}

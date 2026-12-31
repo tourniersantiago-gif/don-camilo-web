@@ -1,9 +1,9 @@
 {
   // Carta de viandas y ventana para armar el pedido semanal (individual o de empresa).
-  // Se cargan totales por semana y el sistema los reparte entre los días elegidos.
+  // Se elige el menú de cada día, o el total de la semana y el sistema lo reparte.
   const $ = id => document.getElementById(id);
   const nodo = (tipo, texto, clase) => { const e = document.createElement(tipo); if (texto) e.textContent = texto; if (clase) e.className = clase; return e; };
-  const wa = DATOS.whatsapp.replace(/\D/g, ''), CLAVE = 'doncamilo-viandas-3', ULTIMO = 'doncamilo-ultimo-pedido';
+  const wa = DATOS.whatsapp.replace(/\D/g, ''), CLAVE = 'doncamilo-viandas-4', ULTIMO = 'doncamilo-ultimo-pedido';
   const campos = ['v-empresa', 'v-nombre', 'v-direccion', 'v-nota'];
   const ventana = $('ventana');
 
@@ -34,12 +34,12 @@
   const lista = l => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' y ' + l.at(-1);
   const claro = o => JSON.parse(JSON.stringify(o));
 
-  // Estado. Cada plan es { modo, mano, c: { "plato|opción": { día: cantidad } } }.
+  // Estado. Cada plan es { mano, c: { "plato|opción": { día: cantidad } } }.
   const CLAVES = Object.values(VIANDAS).flat().flatMap(([p, , o]) => o ? o.map(x => p + '|' + x) : [p]);
-  const nuevoPlan = () => ({ modo: 'parejo', mano: false, c: {} });
+  const nuevoPlan = () => ({ mano: false, c: {} });
   const siguiente = iso(mas(lunes, 7));
   const inicial = () => ({ semanas: [siguiente], dias: [...ENTREGA], iguales: true, planes: { base: nuevoPlan() } });
-  let e = inicial(), paso = 0, viendo = siguiente;
+  let e = inicial(), paso = 1, viendo = siguiente, activo = ENTREGA[0]; // activo: día que se está eligiendo, 0 es toda la semana
 
   const diasDe = s => e.dias.filter(d => dia(s, d) >= hoy);
   const cortada = () => e.semanas.some(s => diasDe(s).length < e.dias.length);
@@ -64,8 +64,7 @@
     const t = orden(p).map(k => [k, suma(p.c[k])]);
     p.c = {}; p.mano = false;
     if (!dias.length) return;
-    if (p.modo === 'parejo') t.forEach(([k, n]) => poner(p, k, n, dias));
-    else t.sort((a, b) => b[1] - a[1]).forEach(([k, n]) => { const d = [...dias].sort((a, b) => totalDia(p, a) - totalDia(p, b) || a - b)[0]; p.c[k] = { [d]: n }; });
+    t.forEach(([k, n]) => poner(p, k, n, dias));
   };
   // Acomoda los planes cuando cambian las semanas o los días.
   const acomodar = () => {
@@ -88,6 +87,12 @@
     if (!p.mano) repartir(p, dias);
     pintar();
   };
+  const fijarDia = (k, n) => {
+    const p = planDe(viendo); (p.c[k] = p.c[k] || {})[activo] = Math.min(999, Math.max(0, n || 0));
+    p.mano = totalPlan(p) > 0; pintar();
+  };
+  const cambiar = (k, n) => (activo ? fijarDia : fijar)(k, n);
+  const cantidad = k => { const c = planDe(viendo).c[k]; return activo ? (c && c[activo]) || 0 : suma(c); };
 
   // Paso 1: semana y días
   const marca = (tipo, texto, chico, alCambiar) => {
@@ -106,7 +111,7 @@
   });
   ['i-si', 'i-no'].forEach(i => $(i).onchange = () => { e.iguales = $('i-si').checked; acomodar(); pintar(); });
 
-  // Paso 2: total de cada plato
+  // Paso 2: elegir los platos
   const numero = (rotulo, alCambiar) => {
     const i = nodo('input'); i.type = 'number'; i.min = 0; i.max = 999; i.inputMode = 'numeric'; i.placeholder = '0';
     i.setAttribute('aria-label', rotulo); i.onfocus = () => i.select(); i.oninput = () => alCambiar(Math.floor(+i.value));
@@ -115,11 +120,11 @@
   const escribir = (i, n) => { if (document.activeElement !== i || +i.value !== n) i.value = n || ''; };
   const filas = {};
   const contador = k => {
-    const cant = nodo('div', '', 'cant'), menos = nodo('button', '−'), suba = nodo('button', '+'), i = numero('Cantidad: ' + nombre(k), n => fijar(k, n));
+    const cant = nodo('div', '', 'cant'), menos = nodo('button', '−'), suba = nodo('button', '+'), i = numero('Cantidad: ' + nombre(k), n => cambiar(k, n));
     menos.type = suba.type = 'button';
     menos.setAttribute('aria-label', 'Quitar ' + nombre(k)); suba.setAttribute('aria-label', 'Agregar ' + nombre(k));
-    menos.onclick = () => fijar(k, suma(planDe(viendo).c[k]) - 1); suba.onclick = () => fijar(k, suma(planDe(viendo).c[k]) + 1);
-    cant.append(menos, i, suba); filas[k] = { i, menos }; return cant;
+    menos.onclick = () => cambiar(k, cantidad(k) - 1); suba.onclick = () => { cambiar(k, cantidad(k) + 1); };
+    cant.append(menos, i, suba); filas[k] = { i, menos, suba }; return cant;
   };
   Object.entries(VIANDAS).forEach(([grupo, platos]) => {
     const ul = nodo('ul');
@@ -131,31 +136,34 @@
       } else { if (detalle) d.append(nodo('span', detalle)); li.append(d, contador(plato)); }
       ul.append(li);
     });
-    $('v-platos').append(nodo('h4', grupo), ul);
+    const h4 = nodo('h4', grupo), salto = nodo('button', grupo.replace('Platos calientes', 'Calientes')); salto.type = 'button';
+    salto.onclick = () => { const c = document.querySelector('.v-cuerpo'); c.scrollTo({ top: c.scrollTop + h4.getBoundingClientRect().top - document.querySelector('.v-fijo').getBoundingClientRect().height - c.getBoundingClientRect().top - 12, behavior: 'smooth' }); };
+    $('v-saltos').append(salto); $('v-platos').append(h4, ul);
   });
 
-  // Paso 3: tabla por día
-  let celdas = [];
-  const armarTabla = () => {
-    const p = planDe(viendo), dias = diasDe(viendo), caja = $('v-reparto'); caja.textContent = ''; celdas = [];
-    caja.style.setProperty('--n', dias.length);
-    const fila = clase => { const f = nodo('div', '', 'r-fila ' + clase); caja.append(f); return f; };
-    const h = fila('r-cabeza'); h.append(nodo('span', 'Plato', 'r-plato'));
-    dias.forEach(d => { const c = nodo('span', DIAS[d].slice(0, 3)); if (e.semanas.length < 2 || !repite()) c.append(nodo('small', corta(dia(viendo, d)))); h.append(c); });
-    h.append(nodo('span', 'Total'));
-    orden(p).forEach(k => {
-      const f = fila(''), t = nodo('strong'); f.append(nodo('span', nombre(k), 'r-plato'));
-      dias.forEach(d => {
-        const i = numero(`${nombre(k)}, ${DIAS[d].toLowerCase()}`, n => { p.c[k][d] = Math.min(999, Math.max(0, n || 0)); p.mano = true; pintar(); });
-        celdas.push(() => escribir(i, p.c[k][d] || 0)); f.append(i);
-      });
-      celdas.push(() => t.textContent = suma(p.c[k])); f.append(t);
+  // Tablero: un botón por día, más "Toda la semana" para cargar totales que se reparten solos.
+  const elegidos = (p, d) => orden(p).filter(k => p.c[k][d]).map(k => `${p.c[k][d] > 1 || esEmpresa() ? p.c[k][d] + ' × ' : ''}${nombre(k)}`);
+  const armarTablero = () => {
+    const p = planDe(viendo), dias = diasDe(viendo), caja = $('v-tablero'), fechas = e.semanas.length < 2 || !repite();
+    const foco = caja.contains(document.activeElement); caja.textContent = '';
+    (dias.length > 1 ? [0, ...dias] : dias).forEach(d => {
+      const n = d ? totalDia(p, d) : totalPlan(p), b = nodo('button', d ? DIAS[d].slice(0, 3) : 'Toda'); b.type = 'button';
+      if (d && fechas) b.firstChild.after(' ', nodo('span', corta(dia(viendo, d)))); else if (!d) b.append(' ', nodo('span', 'la semana'));
+      const t = nodo('small', n ? '' : (d ? 'Elegir' : '')); if (n) t.append(nodo('i', d ? elegidos(p, d).join(' · ') : cuantas(n)), nodo('em', String(n))); b.append(t);
+      b.classList.toggle('lleno', n > 0); b.setAttribute('aria-pressed', d === activo);
+      b.setAttribute('aria-label', d ? `${DIAS[d]}: ${n ? cuantas(n) : 'sin elegir'}` : `Toda la semana: ${cuantas(n)}`);
+      b.onclick = () => { activo = d; pintar(); }; caja.append(b);
+      if (foco && d === activo) b.focus({ preventScroll: true });
     });
-    const z = fila('r-pie'); z.append(nodo('span', 'Por día', 'r-plato'));
-    dias.forEach(d => { const c = nodo('strong'); z.append(c); celdas.push(() => c.textContent = totalDia(p, d)); });
-    const t = nodo('strong'); z.append(t); celdas.push(() => t.textContent = totalPlan(p));
+    const el = activo ? elegidos(p, activo) : [];
+    $('v-elegido').textContent = !activo ? 'Poné el total de cada plato y lo repartimos entre los días.' : el.length ? `${DIAS[activo]}: ${el.join(' · ')}` : `¿Qué querés comer el ${DIAS[activo].toLowerCase()}?`;
   };
-  document.querySelectorAll('[name=modo]').forEach(r => r.onclick = () => { const p = planDe(viendo); p.modo = r.value; repartir(p, diasDe(viendo)); armarTabla(); pintar(); });
+  const avance = () => {
+    const dias = diasDe(viendo), d = activo && dias[dias.indexOf(activo) + 1], s = !repite() && e.semanas[e.semanas.indexOf(viendo) + 1];
+    if (d) return ['Seguir con el ' + DIAS[d].toLowerCase(), () => { activo = d; }];
+    if (s) return ['Seguir con la otra semana', () => { viendo = s; activo = activo && diasDe(s)[0]; }];
+    return null;
+  };
 
   // Mensaje para Nahuel: junta los días iguales y cierra con el total de cada plato.
   const esEmpresa = () => $('t-empresa').checked;
@@ -199,12 +207,12 @@
     bloques().forEach(([ss, p]) => {
       if (!totalPlan(p)) return;
       caja.append(nodo('h4', (ss.length > 1 ? 'Semanas del ' : 'Semana del ') + lista(ss.map(rango))));
-      porDia(ss, p).forEach(x => { const d = nodo('div'); d.append(nodo('b', `${x.titulo}: ${cuantas(x.n)}${x.varios ? ' cada día' : ''}`), nodo('p', x.texto.replace(/\n/g, ', '))); caja.append(d); });
+      porDia(ss, p).forEach(x => { const d = nodo('div'); d.append(nodo('b', `${x.titulo}: ${cuantas(x.n)}${x.varios ? ' cada día' : ''}`), nodo('p', x.texto.replace(/\n/g, ' · '))); caja.append(d); });
     });
   };
 
   // Pantalla
-  const pasos = [...document.querySelectorAll('.v-cuerpo > section')];
+  const pasos = [...document.querySelectorAll('.v-cuerpo > section')], ULTIMO_PASO = pasos.length - 1;
   pasos.forEach((s, i) => { const li = nodo('li'), b = nodo('button', s.dataset.paso); b.type = 'button'; b.onclick = () => ir(i); li.append(b); $('v-pasos').append(li); });
   const falta = n => {
     if (n === 0) {
@@ -212,11 +220,11 @@
       if (!e.dias.length) return ['Marcá al menos un día.', cajaDia[ENTREGA[0]]];
       if (e.semanas.some(s => !diasDe(s).length)) return ['Para esta semana ya no quedan los días que marcaste.', cajaDia[ENTREGA.at(-1)]];
     }
-    if (n === 1 || n === 2) {
+    if (n === 1) {
       const s = e.semanas.find(s => !totalPlan(planDe(s)));
-      if (s) { if (viendo !== s) { viendo = s; armarTabla(); } return [repite() ? 'Sumá al menos una vianda.' : `Falta cargar la semana del ${rango(s)}.`, Object.values(filas)[0].i, 1]; }
+      if (s) { viendo = s; return [repite() ? 'Sumá al menos una vianda.' : `Falta cargar la semana del ${rango(s)}.`, Object.values(filas)[0].i, 1]; }
     }
-    if (n === 3) {
+    if (n === ULTIMO_PASO) {
       const c = campos.map($).find(x => x.required && !x.value.trim());
       if (c) return ['Falta completar: ' + c.parentElement.textContent.trim().toLowerCase() + '.', c];
     }
@@ -226,16 +234,15 @@
     let error = null;
     for (let i = 0; i < n && !error; i++) { error = falta(i); if (error) n = error[2] ?? i; }
     const cambia = paso !== n; paso = n;
-    if (n === 2 && !error) armarTabla();
     pintar();
-    if (cambia) { document.querySelector('.v-cuerpo').scrollTo(0, 0); const h = pasos[n].querySelector('h3[tabindex]') || pasos[n].querySelector('input:checked'); if (h) h.focus({ preventScroll: true }); }
+    if (cambia) { document.querySelector('.v-cuerpo').scrollTo(0, 0); const h = pasos[n].querySelector('h3[tabindex],[aria-pressed=true],input:checked'); if (h) h.focus({ preventScroll: true }); }
     if (error) { $('v-error').textContent = error[0]; error[1].focus(); error[1].scrollIntoView({ block: 'center' }); }
   };
   const guardar = () => ({ e, emp: esEmpresa(), c: Object.fromEntries(campos.map(c => [c, $(c).value])) });
   function pintar() {
     const emp = esEmpresa(), listo = !falta(0), t = listo ? total() : 0;
     pasos.forEach((s, i) => { s.hidden = i !== paso; const b = $('v-pasos').children[i].firstChild; if (i === paso) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
-    $('v-atras').hidden = !paso; $('v-seguir').hidden = paso === 3; $('v-enviar').hidden = paso !== 3;
+    $('v-atras').hidden = paso !== ULTIMO_PASO; $('v-seguir').hidden = paso === ULTIMO_PASO; $('v-enviar').hidden = paso !== ULTIMO_PASO;
     document.querySelectorAll('[data-empresa]').forEach(x => x.hidden = !emp);
     $('v-empresa').required = emp; $('v-promo').hidden = !emp;
     $('v-rotulo-nombre').textContent = emp ? 'Persona de contacto' : 'Tu nombre';
@@ -244,16 +251,18 @@
     $('v-iguales').hidden = e.semanas.length < 2 || !listo || cortada(); $(e.iguales ? 'i-si' : 'i-no').checked = true;
     if (listo) {
       const p = planDe(viendo);
-      Object.entries(filas).forEach(([k, f]) => { const n = suma(p.c[k]); escribir(f.i, n); f.menos.disabled = !n; f.i.closest('.opcion,li').classList.toggle('si', n > 0); });
-      celdas.forEach(f => f());
-      document.querySelectorAll('[name=modo]').forEach(r => r.checked = !p.mano && r.value === p.modo);
-      $('v-modo').hidden = diasDe(viendo).length < 2;
+      const posibles = diasDe(viendo); if (activo ? !posibles.includes(activo) : posibles.length < 2) activo = posibles[0];
+      $('v-cuando').textContent = `${emp ? 'Para mi empresa' : 'Para mí'}, ${lista(e.semanas.map(s => 'del ' + rango(s)))}.`;
+      $('v-platos').classList.toggle('uno', !emp && activo > 0);
+      Object.entries(filas).forEach(([k, f]) => { const n = cantidad(k); escribir(f.i, n); f.menos.disabled = !n; f.suba.textContent = !n && !emp && activo ? 'Elegir' : '+'; f.i.closest('.opcion,li').classList.toggle('si', n > 0); });
+      armarTablero();
+      const sig = avance(); $('v-seguir').textContent = paso !== 1 ? 'Elegir el menú' : sig ? sig[0] : 'Revisar pedido';
       document.querySelectorAll('.v-cual').forEach(c => {
         c.textContent = ''; c.hidden = e.semanas.length < 2;
         if (repite()) { c.append(nodo('p', `Este pedido se repite las ${e.semanas.length} semanas.`)); return; }
-        e.semanas.forEach(s => { const b = nodo('button', 'Del ' + rango(s)); b.type = 'button'; b.append(nodo('small', cuantas(totalPlan(planDe(s))))); b.setAttribute('aria-pressed', s === viendo); b.onclick = () => { viendo = s; armarTabla(); pintar(); }; c.append(b); });
+        e.semanas.forEach(s => { const b = nodo('button', 'Del ' + rango(s)); b.type = 'button'; b.append(nodo('small', cuantas(totalPlan(planDe(s))))); b.setAttribute('aria-pressed', s === viendo); b.onclick = () => { viendo = s; pintar(); }; c.append(b); });
       });
-      if (paso === 3) { resumir(); $('v-enviar').href = enlace(); }
+      if (paso === ULTIMO_PASO) { resumir(); $('v-enviar').href = enlace(); }
     }
     $('v-total').textContent = t ? cuantas(t) : 'Pedido semanal';
     if (t && e.semanas.length > 1) $('v-total').append(nodo('small', `en ${e.semanas.length} semanas`));
@@ -262,7 +271,7 @@
   }
 
   // Recupera lo que se estaba cargando y ofrece repetir el último pedido enviado.
-  const limpiar = p => { const n = nuevoPlan(); if (p.modo === 'plato') n.modo = 'plato'; n.mano = !!p.mano; CLAVES.forEach(k => { if (p.c && p.c[k]) Object.entries(p.c[k]).forEach(([d, c]) => { if (ENTREGA.includes(+d) && c > 0) (n.c[k] = n.c[k] || {})[d] = Math.min(999, Math.floor(c)); }); }); return n; };
+  const limpiar = p => { const n = nuevoPlan(); n.mano = !!p.mano; CLAVES.forEach(k => { if (p.c && p.c[k]) Object.entries(p.c[k]).forEach(([d, c]) => { if (ENTREGA.includes(+d) && c > 0) (n.c[k] = n.c[k] || {})[d] = Math.min(999, Math.floor(c)); }); }); return n; };
   const cargar = (g, conSemanas) => {
     const s = conSemanas ? g.e.semanas.filter(x => SEMANAS[x]) : [], viejos = Object.keys(g.e.planes).sort();
     e = inicial(); e.dias = g.e.dias.filter(d => ENTREGA.includes(d)); if (!e.dias.length) e.dias = [...ENTREGA];
@@ -283,21 +292,25 @@
   $('v-form').addEventListener('change', () => $('v-listo').hidden = true);
   ['t-individual', 't-empresa', ...campos].forEach(c => $(c).addEventListener('input', () => { $('v-listo').hidden = true; pintar(); }));
   $('v-form').onsubmit = x => x.preventDefault();
-  $('v-seguir').onclick = () => ir(paso + 1);
+  $('v-cambiar').onclick = () => ir(0);
+  $('v-seguir').onclick = () => {
+    const sig = paso === 1 && avance(); if (!sig) return ir(paso + 1);
+    sig[1](); pintar(); document.querySelector('.v-cuerpo').scrollTo(0, 0);
+  };
   $('v-atras').onclick = () => ir(paso - 1);
   $('v-enviar').onclick = x => {
-    const f = falta(3);
+    const f = falta(ULTIMO_PASO);
     if (f) { x.preventDefault(); $('v-error').textContent = f[0]; f[1].focus(); f[1].scrollIntoView({ block: 'center' }); return; }
     try { localStorage.setItem(ULTIMO, JSON.stringify(guardar())); } catch {}
     $('v-listo').hidden = false; $('v-aviso').textContent = '';
     setTimeout(() => $('v-listo').scrollIntoView({ block: 'end' }), 60);
   };
   $('v-copiar').onclick = () => navigator.clipboard.writeText(mensaje()).then(() => $('v-aviso').textContent = 'Pedido copiado.').catch(() => $('v-aviso').textContent = `No se pudo copiar. Escribile al ${DATOS.whatsappVisible}.`);
-  $('v-vaciar').onclick = () => { e = inicial(); viendo = siguiente; $('v-nota').value = ''; $('v-listo').hidden = true; ir(0); ofrecer(); };
+  $('v-vaciar').onclick = () => { e = inicial(); viendo = siguiente; $('v-nota').value = ''; $('v-listo').hidden = true; activo = esEmpresa() ? 0 : ENTREGA[0]; ir(1); ofrecer(); };
 
   document.querySelectorAll('[data-vianda]').forEach(b => b.onclick = () => {
     $(b.dataset.vianda === 'empresa' ? 't-empresa' : 't-individual').checked = true;
-    $('v-listo').hidden = true; paso = 0; pintar(); ofrecer(); ventana.showModal(); document.documentElement.classList.add('con-ventana');
+    $('v-listo').hidden = true; paso = 1; activo = esEmpresa() ? 0 : ENTREGA[0]; pintar(); ofrecer(); ventana.showModal(); document.documentElement.classList.add('con-ventana');
     document.querySelector('.v-cuerpo').scrollTo(0, 0);
   });
   ventana.onclose = () => document.documentElement.classList.remove('con-ventana');
