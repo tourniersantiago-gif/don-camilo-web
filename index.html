@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#171719">
 <link rel="icon" href="img/dc.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Antonio:wght@500;700&family=Montserrat:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap">
 <link rel="stylesheet" href="estilos.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FoodEstablishment","name":"Don Camilo Catering","slogan":"Sabores que llegan","foundingDate":"2015","founder":{"@type":"Person","name":"Nahuel Tournier"},"telephone":"+54 341 212-9332","areaServed":"Rosario, Santa Fe, Argentina","sameAs":["https://www.instagram.com/doncamilo_catering/"]}</script>
 </head>
@@ -49,6 +49,14 @@
   <div class="botones"><a class="boton lleno" href="#pedido">Reservá tu fecha</a><a class="boton" href="#menus">Menús para eventos</a><a class="boton" href="#viandas">Viandas</a></div>
 </section>
 
+<section class="tres" id="tres" aria-label="Cómo funciona">
+  <ol>
+    <li><b aria-hidden="true">1.</b><p>Armá la lista de <em>invitados</em></p></li>
+    <li><b aria-hidden="true">2.</b><p>Llamá a <em>Don Camilo</em> y te olvidás</p></li>
+    <li><b aria-hidden="true">3.</b><p><em>Disfrutás</em> y organizás la próxima</p></li>
+  </ol>
+</section>
+
 <section class="servicios" id="servicios" aria-label="Servicios">
   <a href="#menus"><img src="img/lunch.jpg" alt="" loading="lazy"><h2>Catering para eventos</h2><p>Siete menús para cumpleaños, reuniones y fiestas.</p></a>
   <a href="#viandas"><img src="img/vianda-3.jpg" alt="" loading="lazy"><h2>Viandas</h2><p>Comida casera para el trabajo y el día a día.</p></a>
@@ -56,6 +64,7 @@
 </section>
 
 <section class="viandas" id="viandas">
+  <img class="suelto s-zanahoria" src="img/marca/zanahoria.webp" alt="" loading="lazy">
   <h2>Viandas</h2>
   <div class="dos">
     <img src="img/nahuel-viandas.jpg" alt="Nahuel saltea verduras en una sartén grande sobre el fuego" loading="lazy">
@@ -77,7 +86,7 @@
     <div class="platos"><div id="col1"></div><div id="col2"></div></div>
   </div>
   <div class="empresas">
-    <div><h3 class="titulo">Viandas para empresas</h3><p id="promo">Cargá la semana de todo tu equipo de una sola vez. Las empresas tienen 10 % de descuento en cada vianda.</p></div>
+    <div><h3 class="titulo"><em>Viandas</em> para empresas</h3><p id="promo">Cargá la semana de todo tu equipo de una sola vez. Las empresas tienen 10 % de descuento en cada vianda.</p></div>
     <button class="boton lleno" type="button" data-vianda="empresa">Armar el pedido de mi empresa</button>
   </div>
   <ol>
@@ -89,7 +98,7 @@
 </section>
 
 <section class="menus" id="menus">
-  <h2>Menús para tu evento</h2>
+  <h2>Menús para <span class="linea">tu evento</span></h2>
   <div class="recorrido">
     <div class="lista">
     <article data-n="0">
@@ -153,8 +162,18 @@
   </div>
 </section>
 
+<section class="placa" id="placa">
+  <div class="negra">
+    <img class="suelto s-pimienta" src="img/marca/pimienta.webp" alt="" loading="lazy">
+    <h2><em>¿Probaron nuestra</em> <span class="linea">carne braseada?</span> Terribleeee</h2>
+    <a class="boton" href="#pedido" data-menu="Carne braseada">Pedir la carne braseada</a>
+    <p class="firma"><img src="img/logo-linea.webp" alt="Don Camilo" width="190" height="39" loading="lazy"> Sabores que llegan</p>
+  </div>
+  <img src="img/carne-braseada.jpg" alt="Carne braseada fileteada con morrones y cebolla" loading="lazy">
+</section>
+
 <section class="cocinero" id="cocinero">
-  <h2>Soy Nahuel</h2>
+  <h2><em>Soy</em> Nahuel</h2>
   <div class="dos">
     <img src="img/nahuel.jpg" alt="Nahuel Tournier termina una bandeja de hummus con perejil" loading="lazy">
     <div>
@@ -165,8 +184,13 @@
   </div>
 </section>
 
+<section class="madera" id="madera">
+  <img src="img/marca/madera.jpg" alt="Logo de Don Camilo grabado en una tabla de madera" loading="lazy">
+  <p>Una vez que nos llamaste, vas a querer volver a llamar.</p>
+</section>
+
 <section class="videos" id="videos">
-  <div class="cabeza"><h2>De la cocina a la mesa</h2>
+  <div class="cabeza"><h2><em>De la cocina</em> <span class="linea">a la mesa</span></h2>
     <div class="flechas"><button type="button" data-tira="clips" data-paso="-1" aria-label="Video anterior">←</button><button type="button" data-tira="clips" data-paso="1" aria-label="Video siguiente">→</button></div></div>
   <div class="tira" id="clips" tabindex="0">
     <figure><video src="video/braseada.mp4" poster="video/braseada.jpg" muted loop playsinline preload="none"></video><figcaption>Carne braseada</figcaption></figure>
@@ -178,17 +202,23 @@
 </section>
 
 <section class="preguntas" id="preguntas">
-  <h2>Antes de reservar</h2>
+  <h2>Antes de <span class="linea">reservar</span></h2>
   <div><details><summary>¿Cuántas personas tenemos que ser?</summary><p>Depende del menú. El árabe y el Don José salen desde 10 personas. El Don Camilo, la carne braseada y el vegetariano, desde 12.</p></details><details><summary>¿Con cuánta anticipación reservo?</summary><p>Cuanto antes, mejor, porque los cupos por fecha son limitados. Escribinos con el día del evento y te confirmamos si está libre.</p></details><details><summary>¿Hacen envíos?</summary><p>Trabajamos en Rosario y consultamos cada envío según la zona. También viajamos a eventos: llegamos hasta Chañar Ladeado para la Fiesta de la Familia.</p></details><details><summary>¿Tienen opciones sin carne?</summary><p>Sí. Hay un menú vegetariano completo, y en el árabe el hummus y el tabule son parte de la mesa. En las viandas tenés ensalada de repollo, risotto, wok de vegetales, tortilla y pastas, entre otras.</p></details><details><summary>¿Puedo mezclar menús?</summary><p>Sí. Con el catering a medida elegís sándwiches, pinchos, tapas y empanadas, y armamos la propuesta con vos.</p></details></div>
 </section>
 
 <section class="insta">
-  <div class="cabeza"><h2>Seguinos en Instagram</h2><a class="boton" href="https://www.instagram.com/doncamilo_catering/" target="_blank" rel="noopener">@doncamilo_catering</a></div>
+  <div class="cabeza"><h2>¿Qué esperás <span class="linea">para seguirnos?</span></h2><a class="boton" href="https://www.instagram.com/doncamilo_catering/" target="_blank" rel="noopener">@doncamilo_catering</a></div>
   <div class="grilla"><a href="https://www.instagram.com/p/DZQwzJMxp4r/" target="_blank" rel="noopener"><img src="img/nahuel-corta.jpg" alt="Nahuel fileteando carne braseada" loading="lazy"></a><a href="https://www.instagram.com/p/DenVnA9EedV/" target="_blank" rel="noopener"><img src="img/cajas.jpg" alt="Cajas con empanadas para la Fiesta de la Familia en Chañar Ladeado" loading="lazy"></a><a href="https://www.instagram.com/p/DZqeOuEkSq1/" target="_blank" rel="noopener"><img src="img/braseada-tabla.jpg" alt="Carne braseada fileteada en tabla" loading="lazy"></a><a href="https://www.instagram.com/p/Ddw2lAUkVm7/" target="_blank" rel="noopener"><img src="img/arabe-bandejas.jpg" alt="Bandejas de hummus, tabule y shawarma" loading="lazy"></a><a href="https://www.instagram.com/p/DenVnA9EedV/" target="_blank" rel="noopener"><img src="img/sandwiches.jpg" alt="Tabla de sándwiches" loading="lazy"></a><a href="https://www.instagram.com/p/Ddw2lAUkVm7/" target="_blank" rel="noopener"><img src="img/hummus-bandeja.jpg" alt="Hummus con pimentón y perejil" loading="lazy"></a></div>
 </section>
 
+<section class="llego" id="llego">
+  <img class="suelto s-morron" src="img/marca/morron.webp" alt="" loading="lazy"><img class="suelto s-ajo" src="img/marca/ajo.webp" alt="" loading="lazy"><img class="suelto s-cebolla" src="img/marca/cebolla.webp" alt="" loading="lazy"><img class="suelto s-pimienta" src="img/marca/pimienta.webp" alt="" loading="lazy">
+  <h2><em>Llegó el sabor</em> <span class="linea">Sentate antes de abrir</span></h2>
+  <img class="cuchillo" src="img/marca/cuchillo.webp" alt="" loading="lazy">
+</section>
+
 <section class="pedido" id="pedido">
-  <h2>Armemos tu mesa</h2>
+  <h2>Armemos <span class="linea">tu mesa</span></h2>
   <div class="dos">
     <form id="form">
       <label>Tu nombre<input id="nombre" autocomplete="name" required></label>
